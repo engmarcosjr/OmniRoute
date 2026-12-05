@@ -221,7 +221,9 @@ test("usage service covers Antigravity quota parsing, exclusions and forbidden a
     loadCodeAssistCall?.url,
     `${ANTIGRAVITY_BOOTSTRAP_BASE_URLS[0]}/v1internal:loadCodeAssist`
   );
-  assert.match(loadCodeAssistCall?.init.headers["User-Agent"], /^antigravity\/ide\/2\.1\.1 /);
+  // Version-agnostic: the IDE fallback version moves whenever upstream gates a
+  // model family behind a newer client (antigravityVersion.ts).
+  assert.match(loadCodeAssistCall?.init.headers["User-Agent"], /^antigravity\/ide\/[\d.]+ /);
   assert.equal(loadCodeAssistCall?.init.headers["X-Goog-Api-Client"], undefined);
   assert.equal(loadCodeAssistCall?.init.headers["Client-Metadata"], undefined);
   assert.deepEqual(

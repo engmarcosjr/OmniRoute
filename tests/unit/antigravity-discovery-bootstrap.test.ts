@@ -26,6 +26,17 @@ import {
   getAntigravityLoadCodeAssistUrls,
   ANTIGRAVITY_REQUIRES_MANUAL_PROJECT,
 } from "../../open-sse/services/antigravityProjectBootstrap.ts";
+import {
+  antigravityCliUserAgent,
+  antigravityIdeUserAgent,
+} from "../../open-sse/services/antigravityHeaders.ts";
+
+// Derived from the shared header builders instead of hard-coded version
+// literals: the fallback versions get bumped whenever upstream gates a model
+// family behind a newer client (see antigravityVersion.ts), and these tests are
+// about WHICH client identity is used, not about which version is current.
+const EXPECTED_CLI_USER_AGENT = antigravityCliUserAgent();
+const EXPECTED_IDE_USER_AGENT = antigravityIdeUserAgent();
 
 // Reset the module-level memoization cache between tests.
 beforeEach(() => {
@@ -141,9 +152,10 @@ describe("ensureAntigravityProjectAssigned", () => {
 
     await ensureAntigravityProjectAssigned("cli-token", mockFetch, "cli");
 
+    assert.equal(capturedHeaders?.get("User-Agent"), EXPECTED_CLI_USER_AGENT);
     assert.match(
       capturedHeaders?.get("User-Agent") || "",
-      /^antigravity\/cli\/1\.1\.5 \(aidev_client; os_type=.+; arch=.+; auth_method=consumer\)$/
+      /^antigravity\/cli\/[\d.]+ \(aidev_client; os_type=.+; arch=.+; auth_method=consumer\)$/
     );
     assert.equal(capturedHeaders?.get("X-Goog-Api-Client"), null);
     assert.equal(capturedHeaders?.get("Client-Metadata"), null);
@@ -158,7 +170,8 @@ describe("ensureAntigravityProjectAssigned", () => {
 
     await ensureAntigravityProjectAssigned("ide-token", mockFetch);
 
-    assert.match(capturedHeaders?.get("User-Agent") || "", /^antigravity\/ide\/2\.1\.1 /);
+    assert.equal(capturedHeaders?.get("User-Agent"), EXPECTED_IDE_USER_AGENT);
+    assert.match(capturedHeaders?.get("User-Agent") || "", /^antigravity\/ide\/[\d.]+ /);
     assert.equal(capturedHeaders?.get("X-Goog-Api-Client"), null);
     assert.equal(capturedHeaders?.get("Client-Metadata"), null);
   });

@@ -146,7 +146,10 @@ test("getUsageForProvider(antigravity) merges weekly quotas with the selected CL
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = requestUrl(input);
     const headers = new Headers(init?.headers);
-    assert.match(headers.get("User-Agent") ?? "", /^antigravity\/cli\/1\.1\.5 /);
+    // Version-agnostic on purpose: the fallback client version is bumped whenever
+    // upstream gates a model family behind a newer client (antigravityVersion.ts).
+    // What this test pins is the CLI identity, not which version is current.
+    assert.match(headers.get("User-Agent") ?? "", /^antigravity\/cli\/[\d.]+ /);
     assert.equal(headers.get("X-Goog-Api-Client"), null);
 
     if (url.includes("retrieveUserQuotaSummary")) {
